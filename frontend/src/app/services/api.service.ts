@@ -16,7 +16,11 @@ export class ApiService {
 
   constructor(private http: HttpClient) {}
 
-  getEvents(): Observable<DiagnosticEvent[]> {
-    return this.http.get<DiagnosticEvent[]>(`${this.baseUrl}/events`);
+  getEvents(vehicleId?: string) {
+  const url = vehicleId
+    ? `${this.baseUrl}/events?vehicle=${vehicleId}`
+    : `${this.baseUrl}/events`;
+
+  return this.http.get<DiagnosticEvent[]>(url);
   }
 }

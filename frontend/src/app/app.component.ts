@@ -1,13 +1,24 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService, DiagnosticEvent } from './services/api.service';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   template: `
     <h2>Diagnostics Events</h2>
+
+	<label>
+	  Vehicle ID:
+	  <input
+		type="text"
+		[(ngModel)]="vehicleFilter"
+		(input)="loadEvents()"
+		placeholder="e.g. 1234"
+	  />
+	</label>
 
     <table border="1" cellpadding="6">
       <tr>
@@ -36,14 +47,13 @@ import { ApiService, DiagnosticEvent } from './services/api.service';
 })
 export class AppComponent implements OnInit {
   events: DiagnosticEvent[] = [];
-
+  vehicleFilter = '';
   constructor(private api: ApiService) {}
 
   ngOnInit() {
-    this.api.getEvents().subscribe(data => {
-      this.events = data;
-    });
+    this.loadEvents();
   }
+
   
   getErrorsPerVehicle() {
     const counts: Record<string, number> = {};
@@ -59,4 +69,12 @@ export class AppComponent implements OnInit {
       errorCount
     }));
   }
+  
+  loadEvents() {
+    this.api.getEvents(this.vehicleFilter || undefined)
+      .subscribe(data => {
+        this.events = data;
+      });
+  }
+
 }
